@@ -1,4 +1,4 @@
-import { eur, fmtDate, intestazioneLista, saldoClass, sommaImporti } from "../listeFormato.js";
+import { eur, intestazioneLista, saldoClass, sommaImporti } from "../listeFormato.js";
 import { riepilogoTesto } from "../listeDocumenti.js";
 import { LvOverlay } from "./LvOverlay.jsx";
 import { dataNumerica } from "../../../lib/dates.js";
@@ -10,7 +10,8 @@ import { nomeEccezione } from "../../../lib/errori.js";
 const txtRight = { textAlign: "right" };
 
 // ─── Riepilogo cliente: anteprima stampabile/condivisibile ─────────────────
-// Copia destinata al cliente: niente metodi di pagamento, niente storico
+// Copia destinata al cliente: niente metodi di pagamento, niente storico,
+// niente date dei movimenti
 // (quella è la copia agente, vedi copiaAgente in ListaDetail). La stampa
 // isola questo blocco dal resto dell'app via @media print in liste.css;
 // "Invia" usa la Web Share API se disponibile, altrimenti copia negli appunti.
@@ -54,12 +55,11 @@ export function RiepilogoClienteModal({ lista, movimenti, saldo: saldoEsatto, on
         {movimenti.length > 0 ? (
           <table className="lv-mov">
             <thead>
-              <tr><th>Data</th><th>Descrizione</th><th style={txtRight}>Importo</th></tr>
+              <tr><th>Descrizione</th><th style={txtRight}>Importo</th></tr>
             </thead>
             <tbody>
               {movimenti.map((m) => (
                 <tr key={m.id}>
-                  <td className="dt lv-num">{fmtDate(m.data_movimento)}</td>
                   <td>{m.descrizione}</td>
                   <td className={`imp lv-num ${Number(m.importo) < 0 ? "neg" : "pos"}`}>{eur(m.importo)}</td>
                 </tr>

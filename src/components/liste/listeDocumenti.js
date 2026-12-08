@@ -65,9 +65,9 @@ export const docHtml = (lista, movimenti, storico, usersById = {}, saldoEsatto) 
 };
 
 // Testo semplice per il riepilogo cliente (condivisione via navigator.share o
-// clipboard): niente metodi di pagamento, niente storico.
+// clipboard): niente metodi di pagamento, niente storico, niente date.
 export const riepilogoTesto = (lista, movimenti, saldoEsatto) => {
-  const righe = movimenti.map((m) => `${fmtDate(m.data_movimento)}  ${m.descrizione}  ${eur(m.importo)}`).join('\n');
+  const righe = movimenti.map((m) => `${m.descrizione}  ${eur(m.importo)}`).join('\n');
   const saldo = saldoEsatto !== undefined ? saldoEsatto : sommaImporti(movimenti.map((m) => m.importo));
   return `RIEPILOGO BUONO VIAGGIO\n${intestazioneLista(lista)}${lista.titolo ? ' — ' + lista.titolo : ''}\n\n`
     + (righe || 'Nessun movimento registrato.')

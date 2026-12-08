@@ -117,6 +117,12 @@
 .lv-root table.lv-mov .imp.nascosto{color:var(--lv-muted)}
 .lv-root table.lv-mov .met{color:var(--lv-muted);font-size:13px;text-transform:uppercase}
 .lv-root table.lv-mov .dt{white-space:nowrap;color:var(--lv-muted);font-size:13px}
+/* Descrizione molto lunga (anche senza spazi, es. elenchi separati da virgole):
+   va a capo invece di allargare la tabella, così i tasti di modifica a destra
+   restano sempre visibili senza scroll orizzontale. min-width: senza, il
+   browser crede che la colonna possa stringersi a un carattere e spezza le
+   parole anche quando ci sarebbe spazio. */
+.lv-root table.lv-mov td.desc{overflow-wrap:anywhere;min-width:116px}
 .lv-root table.lv-mov .act{text-align:right;white-space:nowrap}
 .lv-root .lv-icon-btn{border:none;background:none;color:var(--lv-muted);padding:8px 10px;border-radius:6px;font-size:16px;line-height:1}
 .lv-root .lv-icon-btn:hover{background:#F1F3F6;color:var(--lv-ink)}
@@ -194,9 +200,6 @@
   .lv-root table.lv-mov .met{display:none}
   .lv-root .lv-met-inline{display:block}
   .lv-root table.lv-mov th,.lv-root table.lv-mov td{padding:10px 8px}
-  /* min-width: senza, il browser crede che la colonna possa stringersi a
-     un carattere e spezza le parole anche quando ci sarebbe spazio. */
-  .lv-root table.lv-mov td.desc{overflow-wrap:anywhere;min-width:116px}
   .lv-root table.lv-mov .dt{font-size:12px}
   .lv-root table.lv-mov .imp{font-size:14px}
   .lv-root table.lv-mov td.act{padding-left:0;padding-right:2px}

@@ -159,6 +159,8 @@ export function DateTimePicker({ value, onChange, hasError = false, style = /** 
     const d = value ? new Date(value) : null;
     return d ? `${pad2(d.getHours())}:${pad2(d.getMinutes())}` : "09:00";
   });
+  // L'ora è stata toccata in questa apertura? Vedi `draftIso`.
+  const [oraToccata, setOraToccata] = useState(false);
   const rootRef = useRef(null);
   const isMobile = useIsMobile();
   // `dismiss` sempre aggiornata per i listener su `document`: quelli sono
@@ -196,6 +198,7 @@ export function DateTimePicker({ value, onChange, hasError = false, style = /** 
     setViewDate(d || new Date());
     setDraftDay(d);
     setDraftTime(d ? `${pad2(d.getHours())}:${pad2(d.getMinutes())}` : "09:00");
+    setOraToccata(false);
   }, [open, value]);
 
   useEffect(() => {
@@ -222,13 +225,21 @@ export function DateTimePicker({ value, onChange, hasError = false, style = /** 
   // Se il minuto corrente non è multiplo di 5 (valori legacy) lo aggiungo alla
   // lista così resta selezionabile e non viene perso all'apertura.
   const minuteOptions = MINUTES.includes(draftM) ? MINUTES : [...MINUTES, draftM].sort();
-  const setHour = h => setDraftTime(`${h}:${draftM}`);
-  const setMinute = m => setDraftTime(`${draftH}:${m}`);
+  const setHour = h => { setOraToccata(true); setDraftTime(`${h}:${draftM}`); };
+  const setMinute = m => { setOraToccata(true); setDraftTime(`${draftH}:${m}`); };
 
   // ISO della bozza corrente (null se non è stato scelto nessun giorno).
+  //
+  // Solo ora, nessun giorno (13 dicembre): su un campo vuoto il giorno di
+  // OGGI appare già marcato nella griglia, così chi voleva una scadenza in
+  // giornata cambiava solo l'ora e premeva OK. Senza giorno la bozza valeva
+  // null e la task nasceva senza scadenza, col toast di creazione riuscita.
+  // Toccare l'ora è un'intenzione esplicita di dare una data: si intende il
+  // giorno marcato, cioè oggi.
   const draftIso = () => {
-    if (!draftDay) return null;
-    const out = new Date(draftDay);
+    const giorno = draftDay || (oraToccata ? new Date() : null);
+    if (!giorno) return null;
+    const out = new Date(giorno);
     if (withTime) {
       const [h, m] = draftTime.split(":").map(Number);
       out.setHours(h || 0, m || 0, 0, 0);
@@ -287,7 +298,9 @@ export function DateTimePicker({ value, onChange, hasError = false, style = /** 
         {days.map(d => {
           const outside = d.getMonth() !== currentMonth;
           const isToday = sameDay(d, today);
-          const isSelected = sameDay(d, draftDay);
+          // Con l'ora toccata e nessun giorno, è oggi che verrà salvato
+          // (vedi `draftIso`): la griglia lo mostra come selezionato.
+          const isSelected = sameDay(d, draftDay || (oraToccata ? today : null));
           return (
             <button
               key={d.toISOString()}

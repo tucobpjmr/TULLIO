@@ -326,15 +326,18 @@ body { font-family: 'DM Sans', sans-serif; background: var(--surface); color: va
 /* ─── RESPONSIVE ─── */
 /* Griglie adattive: collassano su tablet/mobile via media query.
    Gli stili inline restano il default desktop; queste regole hanno la priorità grazie a !important. */
+/* minmax(0, 1fr) e non 1fr: `1fr` vale minmax(auto, 1fr), e la colonna si
+   allarga al contenuto più largo — un titolo task su una riga sola (nowrap)
+   spingeva la card oltre il margine destro su mobile. */
 @media (max-width: 1024px) {
-  .vd-grid-kpi { grid-template-columns: repeat(2, 1fr) !important; }
-  .vd-grid-2col, .vd-grid-3col, .vd-grid-dash-main { grid-template-columns: 1fr 1fr !important; }
+  .vd-grid-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .vd-grid-2col, .vd-grid-3col, .vd-grid-dash-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
   .vd-grid-dash-main > * { grid-column: auto !important; }
   .vd-pad { padding: 18px !important; }
 }
 @media (max-width: 640px) {
   .vd-grid-kpi, .vd-grid-2col, .vd-grid-3col, .vd-grid-dash-main,
-  .vd-grid-collapse { grid-template-columns: 1fr !important; }
+  .vd-grid-collapse { grid-template-columns: minmax(0, 1fr) !important; }
   .vd-grid-dash-main > * { grid-column: auto !important; }
   .vd-pad { padding: 14px !important; }
   .vd-hide-mobile { display: none !important; }

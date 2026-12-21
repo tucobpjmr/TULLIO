@@ -40,8 +40,8 @@ const boxF11Bold2 = {
   background: "rgba(192,57,43,0.08)", color: "var(--danger)",
   border: "1px solid rgba(192,57,43,0.2)",
 };
-const grid2ColGap20 = { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 };
-const boxR12 = { background: "var(--card)", borderRadius: 12, padding: "20px 22px", boxShadow: "0 2px 10px rgba(0,0,0,0.06)", border: "1px solid var(--border)" };
+const grid2ColGap20 = { display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 20 };
+const boxR12 = { minWidth: 0, background: "var(--card)", borderRadius: 12, padding: "20px 22px", boxShadow: "0 2px 10px rgba(0,0,0,0.06)", border: "1px solid var(--border)" };
 const txtF16Bold = { fontSize: 16, fontWeight: 600, marginBottom: 14 };
 const txtF13 = { fontSize: 13, fontWeight: 500 };
 const txtF12Bold = { fontSize: 12, fontWeight: 600, color: "var(--text-muted)" };

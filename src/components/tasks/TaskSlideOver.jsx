@@ -230,7 +230,7 @@ export const TaskSlideOver = memo(function TaskSlideOver({ task }) {
   const labelStyle = { fontSize: 11, fontWeight: 600, color: "var(--text-muted)", marginBottom: 6 };
   const fieldStyle = {
     width: "100%", border: "1px solid var(--border)", borderRadius: 8,
-    padding: "7px 10px", fontSize: 13, fontFamily: "inherit", background: "var(--card)",
+    padding: "6px 10px", fontSize: 13, fontFamily: "inherit", background: "var(--card)",
   };
   const chiudiPannello = () => chiudiRef.current();
 
@@ -302,147 +302,152 @@ export const TaskSlideOver = memo(function TaskSlideOver({ task }) {
         </div>
 
         <div style={colFlex1Gap20}>
-          {/* Status + Scadenza */}
-          <div style={stiliComuni.grid2ColGap12}>
-            <div>
-              <div style={labelStyle}>STATO<SalvatoInLinea visibile={salvato("status")} /></div>
-              {editable ? (
-                <select value={task.status} onChange={handleStatusChange} style={{ ...fieldStyle, cursor: "pointer" }}>
-                  {STATUSES.map(s => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
-                </select>
-              ) : (
-                <div style={boxF13R8}>
-                  {STATUS_LABELS[task.status] || task.status}
-                </div>
-              )}
-            </div>
-            <div>
-              <div style={{ ...labelStyle, color: isOverdue(task) ? "var(--danger)" : "var(--text-muted)" }}>
-                SCADENZA {isOverdue(task) && "⚠️"}
-                <SalvatoInLinea visibile={salvato("dueDate")} />
-              </div>
-              {editable ? (
-                <DateTimePicker
-                  value={task.dueDate}
-                  onChange={iso => updateField("dueDate", iso)}
-                  hasError={isOverdue(task)}
-                  ariaLabel="Scadenza"
-                />
-              ) : (
-                <div style={{ fontSize: 13, padding: "4px 8px", background: "var(--surface2)", borderRadius: 8, display: "inline-block", color: isOverdue(task) ? "var(--danger)" : "var(--text)" }}>
-                  {task.dueDate ? `${formatDate(task.dueDate)} ${formatTime(task.dueDate)}` : "—"}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Categoria + Priorità (modificabili) */}
-          {editable && (
+          {/* I campi in una colonna più compatta (10 e non 20, come nel
+              modale «Nuovo Task»): lo spazio va alla descrizione. Allegati,
+              commenti e cronologia restano staccati di 20. */}
+          <div style={stiliComuni.colGap10}>
+            {/* Status + Scadenza */}
             <div style={stiliComuni.grid2ColGap12}>
               <div>
-                <div style={labelStyle}>CATEGORIA<SalvatoInLinea visibile={salvato("category")} /></div>
-                <select value={task.category || ""} onChange={e => updateField("category", e.target.value)} style={{ ...fieldStyle, cursor: "pointer" }}>
-                  {Object.entries(catOptions).map(([k, v]) => <option key={k} value={k}>{v?.icon ? `${v.icon} ` : ""}{v?.label || k}</option>)}
-                </select>
+                <div style={labelStyle}>STATO<SalvatoInLinea visibile={salvato("status")} /></div>
+                {editable ? (
+                  <select value={task.status} onChange={handleStatusChange} style={{ ...fieldStyle, cursor: "pointer" }}>
+                    {STATUSES.map(s => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
+                  </select>
+                ) : (
+                  <div style={boxF13R8}>
+                    {STATUS_LABELS[task.status] || task.status}
+                  </div>
+                )}
               </div>
               <div>
-                <div style={labelStyle}>PRIORITÀ<SalvatoInLinea visibile={salvato("priority")} /></div>
-                <select value={task.priority || ""} onChange={e => updateField("priority", e.target.value)} style={{ ...fieldStyle, cursor: "pointer" }}>
-                  {Object.entries(PRIORITIES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
-                </select>
+                <div style={{ ...labelStyle, color: isOverdue(task) ? "var(--danger)" : "var(--text-muted)" }}>
+                  SCADENZA {isOverdue(task) && "⚠️"}
+                  <SalvatoInLinea visibile={salvato("dueDate")} />
+                </div>
+                {editable ? (
+                  <DateTimePicker
+                    value={task.dueDate}
+                    onChange={iso => updateField("dueDate", iso)}
+                    hasError={isOverdue(task)}
+                    ariaLabel="Scadenza"
+                  />
+                ) : (
+                  <div style={{ fontSize: 13, padding: "4px 8px", background: "var(--surface2)", borderRadius: 8, display: "inline-block", color: isOverdue(task) ? "var(--danger)" : "var(--text)" }}>
+                    {task.dueDate ? `${formatDate(task.dueDate)} ${formatTime(task.dueDate)}` : "—"}
+                  </div>
+                )}
               </div>
             </div>
-          )}
 
-          {/* Meta */}
-          <div style={stiliComuni.grid2ColGap12}>
-            <TaskAssegnatari
-              assegnati={currentAssignees}
-              disponibili={availableMembers}
-              editable={editable}
-              getMember={getMember}
-              onChange={(next) => updateField("assignees", next)}
-              salvato={salvato("assignees")}
-            />
-            <div style={stiliComuni.relative}>
-              <div style={labelStyle}>CLIENTE<SalvatoInLinea visibile={salvato("client")} /></div>
-              {editable ? (
-                <>
-                  <input
-                    value={draft.client}
-                    onChange={e => scriviBozza("client", e.target.value)}
-                    {...cli.inputProps}
-                    // L'onBlur del suggeritore va CHIAMATO, non sostituito:
-                    // qui serve anche persistere il campo.
-                    onBlur={() => { cli.inputProps.onBlur(); commitText("client", { nullable: true }); }}
-                    placeholder={clients.length ? "Cerca o scrivi un nome…" : "Es. Famiglia Rossi…"}
-                    style={fieldStyle}
-                  />
-                  <ClientSuggestions matches={cli.matches} visible={cli.visible} onPick={pickClient} />
-                </>
-              ) : (
-                <div style={boxF13R8}>
-                  {task.client || <span style={stiliComuni.txtMuted}>—</span>}
+            {/* Categoria + Priorità (modificabili) */}
+            {editable && (
+              <div style={stiliComuni.grid2ColGap12}>
+                <div>
+                  <div style={labelStyle}>CATEGORIA<SalvatoInLinea visibile={salvato("category")} /></div>
+                  <select value={task.category || ""} onChange={e => updateField("category", e.target.value)} style={{ ...fieldStyle, cursor: "pointer" }}>
+                    {Object.entries(catOptions).map(([k, v]) => <option key={k} value={k}>{v?.icon ? `${v.icon} ` : ""}{v?.label || k}</option>)}
+                  </select>
                 </div>
-              )}
-            </div>
-          </div>
-
-          {/* Pratica (n° libero) + Contatti */}
-          <div style={stiliComuni.grid2ColGap12}>
-            <div>
-              <div style={labelStyle}>N° PRATICA<SalvatoInLinea visibile={salvato("praticaRef")} /></div>
-              {editable ? (
-                <input
-                  value={draft.praticaRef}
-                  onChange={e => scriviBozza("praticaRef", e.target.value)}
-                  onBlur={() => commitText("praticaRef", { nullable: true })}
-                  placeholder="es. PR-2026-001"
-                  style={fieldStyle}
-                />
-              ) : (
-                <div style={boxF13R8}>
-                  {task.praticaRef || <span style={stiliComuni.txtMuted}>—</span>}
+                <div>
+                  <div style={labelStyle}>PRIORITÀ<SalvatoInLinea visibile={salvato("priority")} /></div>
+                  <select value={task.priority || ""} onChange={e => updateField("priority", e.target.value)} style={{ ...fieldStyle, cursor: "pointer" }}>
+                    {Object.entries(PRIORITIES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+                  </select>
                 </div>
-              )}
-            </div>
-            <div>
-              <div style={labelStyle}>CONTATTI<SalvatoInLinea visibile={salvato("contact")} /></div>
-              {editable ? (
-                <input
-                  value={draft.contact}
-                  onChange={e => scriviBozza("contact", e.target.value)}
-                  onBlur={() => commitText("contact", { nullable: true })}
-                  placeholder="Telefono, email…"
-                  style={fieldStyle}
-                />
-              ) : (
-                <div style={boxF13R8}>
-                  {task.contact
-                    ? <ContactText text={task.contact} />
-                    : <span style={stiliComuni.txtMuted}>—</span>}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Description */}
-          <div>
-            <div style={labelStyle}>DESCRIZIONE<SalvatoInLinea visibile={salvato("description")} /></div>
-            {editable ? (
-              <textarea
-                value={draft.description}
-                onChange={e => scriviBozza("description", e.target.value)}
-                onBlur={() => commitText("description")}
-                rows={4}
-                placeholder="Dettagli del task…"
-                style={{ ...fieldStyle, lineHeight: 1.6, resize: "vertical" }}
-              />
-            ) : (
-              <div style={boxF13Text}>
-                {task.description || <span style={stiliComuni.txtMuted}>Nessuna descrizione.</span>}
               </div>
             )}
+
+            {/* Meta */}
+            <div style={stiliComuni.grid2ColGap12}>
+              <TaskAssegnatari
+                assegnati={currentAssignees}
+                disponibili={availableMembers}
+                editable={editable}
+                getMember={getMember}
+                onChange={(next) => updateField("assignees", next)}
+                salvato={salvato("assignees")}
+              />
+              <div style={stiliComuni.relative}>
+                <div style={labelStyle}>CLIENTE<SalvatoInLinea visibile={salvato("client")} /></div>
+                {editable ? (
+                  <>
+                    <input
+                      value={draft.client}
+                      onChange={e => scriviBozza("client", e.target.value)}
+                      {...cli.inputProps}
+                      // L'onBlur del suggeritore va CHIAMATO, non sostituito:
+                      // qui serve anche persistere il campo.
+                      onBlur={() => { cli.inputProps.onBlur(); commitText("client", { nullable: true }); }}
+                      placeholder={clients.length ? "Cerca o scrivi un nome…" : "Es. Famiglia Rossi…"}
+                      style={fieldStyle}
+                    />
+                    <ClientSuggestions matches={cli.matches} visible={cli.visible} onPick={pickClient} />
+                  </>
+                ) : (
+                  <div style={boxF13R8}>
+                    {task.client || <span style={stiliComuni.txtMuted}>—</span>}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Pratica (n° libero) + Contatti */}
+            <div style={stiliComuni.grid2ColGap12}>
+              <div>
+                <div style={labelStyle}>N° PRATICA<SalvatoInLinea visibile={salvato("praticaRef")} /></div>
+                {editable ? (
+                  <input
+                    value={draft.praticaRef}
+                    onChange={e => scriviBozza("praticaRef", e.target.value)}
+                    onBlur={() => commitText("praticaRef", { nullable: true })}
+                    placeholder="es. PR-2026-001"
+                    style={fieldStyle}
+                  />
+                ) : (
+                  <div style={boxF13R8}>
+                    {task.praticaRef || <span style={stiliComuni.txtMuted}>—</span>}
+                  </div>
+                )}
+              </div>
+              <div>
+                <div style={labelStyle}>CONTATTI<SalvatoInLinea visibile={salvato("contact")} /></div>
+                {editable ? (
+                  <input
+                    value={draft.contact}
+                    onChange={e => scriviBozza("contact", e.target.value)}
+                    onBlur={() => commitText("contact", { nullable: true })}
+                    placeholder="Telefono, email…"
+                    style={fieldStyle}
+                  />
+                ) : (
+                  <div style={boxF13R8}>
+                    {task.contact
+                      ? <ContactText text={task.contact} />
+                      : <span style={stiliComuni.txtMuted}>—</span>}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Description */}
+            <div>
+              <div style={labelStyle}>DESCRIZIONE<SalvatoInLinea visibile={salvato("description")} /></div>
+              {editable ? (
+                <textarea
+                  value={draft.description}
+                  onChange={e => scriviBozza("description", e.target.value)}
+                  onBlur={() => commitText("description")}
+                  rows={6}
+                  placeholder="Dettagli del task…"
+                  style={{ ...fieldStyle, lineHeight: 1.6, resize: "vertical" }}
+                />
+              ) : (
+                <div style={boxF13Text}>
+                  {task.description || <span style={stiliComuni.txtMuted}>Nessuna descrizione.</span>}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Attachments (Block 5 — allegati reali) */}

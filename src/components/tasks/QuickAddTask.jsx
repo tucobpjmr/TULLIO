@@ -190,7 +190,7 @@ export const QuickAddTask = ({ onAdd, onClose }) => {
     },
     style: {
       width: "100%", border: "1px solid var(--border)", borderRadius: 8,
-      padding: "8px 10px", fontSize: 13, background: "var(--surface)",
+      padding: "6px 10px", fontSize: 13, background: "var(--surface)",
       outline: "none", fontFamily: "inherit",
     }
   });
@@ -203,7 +203,9 @@ export const QuickAddTask = ({ onAdd, onClose }) => {
           <button onClick={chiudi} style={bottoneChiudi}>✕</button>
         </div>
 
-        <div style={stiliComuni.colGap14}>
+        {/* Colonna più compatta (10 e non 14): lo spazio risparmiato va alla
+            descrizione, che è il campo dove si scrive di più. */}
+        <div style={stiliComuni.colGap10}>
           <div>
             <label className="vd-field-label-lg" htmlFor="qat-title">TITOLO *</label>
             <input
@@ -302,7 +304,7 @@ export const QuickAddTask = ({ onAdd, onClose }) => {
 
           <div>
             <label className="vd-field-label-lg" htmlFor={idDescrizione}>DESCRIZIONE</label>
-            <textarea id={idDescrizione} {...inp("description")} rows={3} placeholder="Dettagli del task..." style={{ ...inp("description").style, resize: "vertical" }} />
+            <textarea id={idDescrizione} {...inp("description")} rows={6} placeholder="Dettagli del task..." style={{ ...inp("description").style, resize: "vertical" }} />
           </div>
 
           {/* Allegati (immagini, video, audio, documenti) */}

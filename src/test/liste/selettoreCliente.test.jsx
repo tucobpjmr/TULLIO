@@ -1,7 +1,8 @@
-// La scelta del cliente in «Nuova lista»: elenco con barra di ricerca in cima.
+// La scelta del cliente nel modulo Liste: elenco con barra di ricerca in cima.
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { ConfirmProvider } from "../../state/ConfirmContext.jsx";
+import { SpostaTitolareModal } from "../../components/liste/modals/SpostaTitolareModal.jsx";
 import { NuovaListaModal } from "../../components/liste/modals/NuovaListaModal.jsx";
 
 const CLIENTI = [
@@ -68,5 +69,22 @@ describe("SelettoreCliente", () => {
     fireEvent.keyDown(cerca, { key: "Escape" });
     expect(screen.queryByRole("searchbox")).toBeNull();
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("«Sposta su un altro cliente» cerca ma non offre «+ Nuovo cliente…»", async () => {
+    const run = vi.fn(async () => true);
+    render(<SpostaTitolareModal clients={CLIENTI} cointestatariIds={new Set(["c2"])}
+      titolareAttuale="ROSSI MARIO" onClose={vi.fn()} onMove={{ run, onError: vi.fn() }} />);
+    fireEvent.click(screen.getByRole("combobox", { name: "Nuovo titolare" }));
+    const cerca = screen.getByRole("searchbox", { name: "Cerca cliente" });
+    scrivi(cerca, "zzz");
+    expect(screen.queryAllByRole("option")).toEqual([]);
+    fireEvent.keyDown(cerca, { key: "Enter" });
+    scrivi(cerca, "tina");
+    expect(nomi()).toEqual(["ALBANESE TINA"]);
+    fireEvent.keyDown(cerca, { key: "Enter" });
+    expect(screen.getByText(/già cointestatario/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Sposta" }));
+    await waitFor(() => expect(run).toHaveBeenCalledWith("c2"));
   });
 });

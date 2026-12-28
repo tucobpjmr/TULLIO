@@ -20,10 +20,11 @@ import { ariaCampo } from "../../ui/FieldError.jsx";
  * @param {string} props.value  id del cliente, "__new__" oppure ""
  * @param {(id: string) => void} props.onChange
  * @param {import('react').RefObject<HTMLButtonElement>} props.campoRef
- * @param {string} props.erroreId
+ * @param {boolean} [props.conNuovo=true]  se offrire "+ Nuovo cliente…"
+ * @param {string} [props.erroreId]
  * @param {string} [props.errore]
  */
-export function SelettoreCliente({ id, labelId, clients, value, onChange, campoRef, erroreId, errore }) {
+export function SelettoreCliente({ id, labelId, clients, value, onChange, campoRef, conNuovo = true, erroreId = "", errore }) {
   const [aperto, setAperto] = useState(false);
   const [query, setQuery] = useState("");
   const [attiva, setAttiva] = useState(-1);
@@ -40,7 +41,7 @@ export function SelettoreCliente({ id, labelId, clients, value, onChange, campoR
     const termini = terminiRicerca(query);
     return indicizzati.filter((c) => matchIndice(termini, c.idx));
   }, [indicizzati, query]);
-  const voci = [...trovati, { id: "__new__", name: "+ Nuovo cliente…" }];
+  const voci = conNuovo ? [...trovati, { id: "__new__", name: "+ Nuovo cliente…" }] : trovati;
 
   useEffect(() => { if (aperto) cercaRef.current?.focus(); }, [aperto]);
   useEffect(() => {

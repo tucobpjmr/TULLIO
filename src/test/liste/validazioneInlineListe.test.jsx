@@ -134,7 +134,7 @@ describe("NuovaListaModal — cliente e nome del nuovo cliente, un campo alla vo
 describe("AggiungiBeneficiarioModal — cliente e nome del nuovo cliente, un campo alla volta", () => {
   const CLIENTI = [{ id: "c1", name: "ROSSI MARIO" }];
 
-  it("nessun cliente scelto: l'avviso è sul select, non su un toast", async () => {
+  it("nessun cliente scelto: l'avviso è sul campo, non su un toast", async () => {
     const run = vi.fn(async () => true);
     const onError = vi.fn();
     render(<AggiungiBeneficiarioModal clients={CLIENTI} onClose={vi.fn()} onCreate={{ run, onError }} />);
@@ -143,7 +143,7 @@ describe("AggiungiBeneficiarioModal — cliente e nome del nuovo cliente, un cam
 
     const avviso = await screen.findByRole("alert");
     expect(avviso.textContent).toMatch(/scegli un cliente/i);
-    expect(document.activeElement).toBe(screen.getByLabelText("Cliente"));
+    expect(document.activeElement).toBe(screen.getByRole("combobox", { name: "Cliente" }));
     expect(onError).not.toHaveBeenCalled();
     expect(run).not.toHaveBeenCalled();
   });
@@ -152,7 +152,8 @@ describe("AggiungiBeneficiarioModal — cliente e nome del nuovo cliente, un cam
     const run = vi.fn(async () => true);
     render(<AggiungiBeneficiarioModal clients={CLIENTI} onClose={vi.fn()} onCreate={{ run, onError: vi.fn() }} />);
 
-    fireEvent.change(screen.getByLabelText("Cliente"), { target: { value: "__new__" } });
+    fireEvent.click(screen.getByRole("combobox", { name: "Cliente" }));
+    fireEvent.click(screen.getByRole("option", { name: /Nuovo cliente/ }));
     fireEvent.click(screen.getByRole("button", { name: "Aggiungi" }));
 
     const avviso = await screen.findByRole("alert");
@@ -168,7 +169,8 @@ describe("AggiungiBeneficiarioModal — cliente e nome del nuovo cliente, un cam
     fireEvent.click(screen.getByRole("button", { name: "Aggiungi" }));
     expect(await screen.findByRole("alert")).toBeTruthy();
 
-    fireEvent.change(screen.getByLabelText("Cliente"), { target: { value: "c1" } });
+    fireEvent.click(screen.getByRole("combobox", { name: "Cliente" }));
+    fireEvent.click(screen.getByRole("option", { name: "ROSSI MARIO" }));
     expect(screen.queryByRole("alert")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Aggiungi" }));

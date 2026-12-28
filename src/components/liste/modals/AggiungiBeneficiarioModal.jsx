@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { LvOverlay } from "./LvOverlay.jsx";
+import { SelettoreCliente } from "./SelettoreCliente.jsx";
 import { useSalvataggioLista } from "../useSalvataggioLista.js";
 import { FieldError, ariaCampo } from "../../ui/FieldError.jsx";
 import { validaCampi, primoCampoInvalido } from "../../../lib/validators.js";
@@ -54,16 +55,13 @@ export function AggiungiBeneficiarioModal({ clients, onCreate, onClose }) {
       <form noValidate onSubmit={(e) => { e.preventDefault(); submit(); }}>
         <h2>Aggiungi cointestatario</h2>
         <div className="row lv-field">
-          <label htmlFor="ab-client">Cliente</label>
-          <select
-            id="ab-client" ref={clientRef} value={clientId}
-            onChange={(e) => aggiorna("clientId", setClientId)(e.target.value)}
-            {...ariaCampo("ab-client-err", errori.clientId)}
-          >
-            <option value="">— scegli cliente —</option>
-            {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            <option value="__new__">+ Nuovo cliente…</option>
-          </select>
+          <label id="ab-client-label" htmlFor="ab-client">Cliente</label>
+          <SelettoreCliente
+            id="ab-client" labelId="ab-client-label" campoRef={clientRef}
+            clients={clients} value={clientId}
+            onChange={aggiorna("clientId", setClientId)}
+            erroreId="ab-client-err" errore={errori.clientId}
+          />
           <FieldError id="ab-client-err">{errori.clientId}</FieldError>
         </div>
         {clientId === "__new__" && (

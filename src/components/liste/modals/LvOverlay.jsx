@@ -74,7 +74,7 @@ export function LvOverlay({ children, onClose, wide = false, labelledBy, chiudiS
     const precedente = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
-    boxRef.current?.querySelector("input, select")?.focus();
+    boxRef.current?.querySelector("input, select, [data-primo-campo]")?.focus();
     return () => {
       chiudiModale(token);
       document.body.style.overflow = precedente;

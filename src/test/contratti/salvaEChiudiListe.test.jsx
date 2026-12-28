@@ -97,7 +97,8 @@ const MODALI = [
       <AggiungiBeneficiarioModal clients={CLIENTI} onClose={onClose}
         onCreate={{ run, onError: vi.fn() }} />),
     compila: () => {
-      fireEvent.change(screen.getByLabelText(/^Cliente$/i), { target: { value: "__new__" } });
+      fireEvent.click(screen.getByRole("combobox", { name: "Cliente" }));
+      fireEvent.click(screen.getByRole("option", { name: /Nuovo cliente/ }));
       fireEvent.change(screen.getByLabelText(/Nome nuovo cliente/i), { target: { value: "VERDI ANNA" } });
     },
     invia: "Aggiungi",
@@ -110,11 +111,15 @@ const MODALI = [
     monta: (run, onClose) => render(
       <SpostaTitolareModal clients={CLIENTI} cointestatariIds={new Set()}
         titolareAttuale="ROSSI MARIO" onClose={onClose} onMove={{ run, onError: vi.fn() }} />),
-    compila: () => fireEvent.change(screen.getByLabelText(/Nuovo titolare/i), { target: { value: "c2" } }),
+    compila: () => {
+      fireEvent.click(screen.getByRole("combobox", { name: "Nuovo titolare" }));
+      fireEvent.click(screen.getByRole("option", { name: "BIANCHI MARIA" }));
+    },
     invia: "Sposta",
     inVolo: "Sposto…",
-    campo: () => screen.getByLabelText(/Nuovo titolare/i),
-    atteso: "c2",
+    // Il selettore con ricerca è un bottone: la scelta si legge dal testo.
+    campo: () => screen.getByRole("combobox", { name: "Nuovo titolare" }),
+    atteso: "BIANCHI MARIA",
   },
   {
     nome: "EditListaModal",
@@ -189,7 +194,10 @@ describe.each(MODALI)("A-2 · $nome", (m) => {
     // che passasse per un'eccezione lo lascerebbe spento per sempre.
     await waitFor(() => expect(screen.getByText(m.invia)).not.toBeDisabled());
     expect(onClose).not.toHaveBeenCalled();
-    if (m.campo) expect(m.campo().value).toBe(m.atteso);
+    if (m.campo) {
+      const campo = m.campo();
+      expect(campo.value || campo.firstChild.textContent).toBe(m.atteso);
+    }
   });
 
   it("scrittura riuscita: `run` è chiamata una volta sola (controllo positivo)", async () => {

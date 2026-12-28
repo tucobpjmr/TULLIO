@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { LvOverlay } from "./LvOverlay.jsx";
+import { SelettoreCliente } from "./SelettoreCliente.jsx";
 import { useChiusuraProtetta } from "../../../hooks/useChiusuraProtetta.js";
 import { useSalvataggioLista } from "../useSalvataggioLista.js";
 import { FieldError, ariaCampo } from "../../ui/FieldError.jsx";
@@ -58,16 +59,13 @@ export function NuovaListaModal({ clients, onCreate, onClose, presetClientId = n
       <form noValidate onSubmit={(e) => { e.preventDefault(); submit(); }}>
         <h2>Nuova lista</h2>
         <div className="row lv-field">
-          <label htmlFor="nl-client">Cliente</label>
-          <select
-            id="nl-client" ref={clientRef} value={clientId}
-            onChange={(e) => aggiorna("clientId", setClientId)(e.target.value)}
-            {...ariaCampo("nl-client-err", errori.clientId)}
-          >
-            <option value="">— scegli cliente —</option>
-            {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            <option value="__new__">+ Nuovo cliente…</option>
-          </select>
+          <label id="nl-client-label" htmlFor="nl-client">Cliente</label>
+          <SelettoreCliente
+            id="nl-client" labelId="nl-client-label" campoRef={clientRef}
+            clients={clients} value={clientId}
+            onChange={aggiorna("clientId", setClientId)}
+            erroreId="nl-client-err" errore={errori.clientId}
+          />
           <FieldError id="nl-client-err">{errori.clientId}</FieldError>
         </div>
         {clientId === "__new__" && (

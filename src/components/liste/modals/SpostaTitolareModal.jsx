@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { LvOverlay } from "./LvOverlay.jsx";
+import { SelettoreCliente } from "./SelettoreCliente.jsx";
 import { useSalvataggioLista } from "../useSalvataggioLista.js";
 
 // Stili costanti di questo file: allocati una volta a livello di modulo,
@@ -17,6 +18,7 @@ const txtF12LvMuted = { fontSize: 12, color: "var(--lv-muted)", marginTop: 4 };
 // crearne uno nuovo per poi spostarcisi.
 export function SpostaTitolareModal({ clients, cointestatariIds, titolareAttuale, onMove, onClose }) {
   const [clientId, setClientId] = useState("");
+  const clientRef = useRef(null);
 
   const { salva, inVolo } = useSalvataggioLista(onMove.run);
 
@@ -36,11 +38,12 @@ export function SpostaTitolareModal({ clients, cointestatariIds, titolareAttuale
         questa lista.
       </p>
       <div className="row lv-field">
-        <label htmlFor="st-client">Nuovo titolare</label>
-        <select id="st-client" value={clientId} onChange={(e) => setClientId(e.target.value)}>
-          <option value="">— scegli cliente —</option>
-          {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </select>
+        <label id="st-client-label" htmlFor="st-client">Nuovo titolare</label>
+        <SelettoreCliente
+          id="st-client" labelId="st-client-label" campoRef={clientRef}
+          clients={clients} value={clientId} onChange={setClientId}
+          conNuovo={false}
+        />
       </div>
       {promuove && (
         <p style={txtF12LvMuted}>

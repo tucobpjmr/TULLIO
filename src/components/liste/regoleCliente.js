@@ -3,7 +3,7 @@
 //
 // Le regole del picker "cliente esistente o nuovo" sono le stesse in
 // `NuovaListaModal` (titolare) e `AggiungiBeneficiarioModal` (cointestatario):
-// stesso `<select>` con l'opzione "+ Nuovo cliente…", stesso campo nome che
+// stessa scelta con l'opzione "+ Nuovo cliente…", stesso campo nome che
 // diventa obbligatorio solo quando quell'opzione è scelta. Due copie
 // sarebbero due varianti fra sei mesi, la stessa ragione di
 // regoleMovimento.js.

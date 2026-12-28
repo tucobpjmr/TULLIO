@@ -21,6 +21,13 @@ import { withAppData } from "../helpers/appData.jsx";
 let appCtx = { team: [], categories: {}, currentUserId: null };
 const ctxTeam = (t) => { appCtx = { ...appCtx, team: t }; };
 const ctxUser = (id) => { appCtx = { ...appCtx, currentUserId: id }; };
+// Il selettore cliente è un campo che apre un elenco, non un <select>.
+const apriSelettore = (campo) => fireEvent.click(screen.getByRole("combobox", { name: campo }));
+const scegliCliente = (campo, nome) => {
+  apriSelettore(campo);
+  fireEvent.click(screen.getByRole("option", { name: nome }));
+};
+
 // M-2 (25 agosto): `dispatch` arriva per contesto, quindi il render lo prende
 // fra le opzioni invece che come prop del componente sotto esame.
 const render = (ui, { dispatch, ...options } = {}) => {
@@ -192,8 +199,8 @@ describe("ListaDetail — cointestatari", () => {
   it("'+ cointestatario' esclude dal picker il titolare e chi è già cointestatario", () => {
     setup();
     fireEvent.click(screen.getByRole("button", { name: "+ cointestatario" }));
-    const select = screen.getByLabelText("Cliente");
-    const opzioni = within(select).getAllByRole("option").map((o) => o.textContent);
+    apriSelettore("Cliente");
+    const opzioni = within(screen.getByRole("listbox")).getAllByRole("option").map((o) => o.textContent);
     expect(opzioni).toContain("LUCA VERDI");
     expect(opzioni).not.toContain("MARIO ROSSI");
     expect(opzioni).not.toContain("MARIA BIANCHI");
@@ -203,7 +210,7 @@ describe("ListaDetail — cointestatari", () => {
     const onReload = vi.fn();
     setup(onReload);
     fireEvent.click(screen.getByRole("button", { name: "+ cointestatario" }));
-    fireEvent.change(screen.getByLabelText("Cliente"), { target: { value: "cl-altro" } });
+    scegliCliente("Cliente", "LUCA VERDI");
     fireEvent.click(screen.getByRole("button", { name: "Aggiungi" }));
 
     await waitFor(() => expect(ListeAPIMock.aggiungiBeneficiario).toHaveBeenCalledWith({
@@ -215,7 +222,7 @@ describe("ListaDetail — cointestatari", () => {
   it("crea e aggiunge un nuovo cliente", async () => {
     setup();
     fireEvent.click(screen.getByRole("button", { name: "+ cointestatario" }));
-    fireEvent.change(screen.getByLabelText("Cliente"), { target: { value: "__new__" } });
+    scegliCliente("Cliente", "+ Nuovo cliente…");
     fireEvent.change(screen.getByLabelText("Nome nuovo cliente"), { target: { value: "Nuovo Cointestatario" } });
     fireEvent.click(screen.getByRole("button", { name: "Aggiungi" }));
 
@@ -274,8 +281,8 @@ describe("ListaDetail — sposta il titolare su un altro cliente", () => {
   it("il picker esclude il titolare attuale ma include i cointestatari (si può promuovere)", () => {
     setup();
     fireEvent.click(screen.getByRole("button", { name: "Sposta la lista su un altro cliente" }));
-    const select = screen.getByLabelText("Nuovo titolare");
-    const opzioni = within(select).getAllByRole("option").map((o) => o.textContent);
+    apriSelettore("Nuovo titolare");
+    const opzioni = within(screen.getByRole("listbox")).getAllByRole("option").map((o) => o.textContent);
     expect(opzioni).not.toContain("MARIO ROSSI");
     expect(opzioni).toContain("MARIA BIANCHI");
     expect(opzioni).toContain("LUCA VERDI");
@@ -285,7 +292,7 @@ describe("ListaDetail — sposta il titolare su un altro cliente", () => {
     const onReload = vi.fn();
     setup(onReload);
     fireEvent.click(screen.getByRole("button", { name: "Sposta la lista su un altro cliente" }));
-    fireEvent.change(screen.getByLabelText("Nuovo titolare"), { target: { value: "cl-altro" } });
+    scegliCliente("Nuovo titolare", "LUCA VERDI");
     expect(screen.queryByText(/verrà tolto dai cointestatari/)).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Sposta" }));
@@ -296,7 +303,7 @@ describe("ListaDetail — sposta il titolare su un altro cliente", () => {
   it("scegliendo un cointestatario, avvisa che verrà promosso prima di spostare", async () => {
     setup();
     fireEvent.click(screen.getByRole("button", { name: "Sposta la lista su un altro cliente" }));
-    fireEvent.change(screen.getByLabelText("Nuovo titolare"), { target: { value: "cl-maria" } });
+    scegliCliente("Nuovo titolare", "MARIA BIANCHI");
 
     expect(screen.getByText(/verrà tolto dai cointestatari/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Sposta" }));

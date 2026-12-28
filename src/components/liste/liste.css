@@ -133,6 +133,15 @@
 .lv-root .lv-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .lv-root .lv-field label{display:block;font-size:12px;font-weight:600;color:var(--lv-muted);margin-bottom:4px}
 .lv-root .lv-field input,.lv-root .lv-field select{width:100%;padding:9px 11px;border:1px solid var(--lv-border);border-radius:8px;background:#fff}
+/* selettore cliente con ricerca (modals/SelettoreCliente.jsx) */
+.lv-root .lv-scelta-campo{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:9px 11px;border:1px solid var(--lv-border);border-radius:8px;background:#fff;color:var(--lv-ink);font-size:15px;text-align:left}
+.lv-root .lv-scelta-campo:focus-visible{outline:2px solid var(--lv-primary);outline-offset:1px}
+.lv-root .lv-scelta-pannello{margin-top:6px;padding:8px;border:1px solid var(--lv-border);border-radius:8px;background:#FBFCFD}
+.lv-root .lv-scelta-pannello p{padding:10px 4px 0;font-size:13px;color:var(--lv-muted)}
+.lv-root .lv-scelta-elenco{margin-top:8px;max-height:min(240px,40vh);overflow-y:auto;overscroll-behavior:contain}
+.lv-root .lv-scelta-elenco button{display:block;width:100%;min-height:44px;padding:9px 10px;border:none;border-bottom:1px solid var(--lv-border);background:none;color:var(--lv-ink);font-size:15px;text-align:left}
+.lv-root .lv-scelta-elenco button:hover,.lv-root .lv-scelta-elenco button.attiva{background:#E9EEF4}
+.lv-root .lv-scelta-elenco button[aria-selected=true]{font-weight:600;color:var(--lv-primary)}
 .lv-root .lv-seg{display:flex;border:1px solid var(--lv-border);border-radius:8px;overflow:hidden}
 .lv-root .lv-seg button{flex:1;border:none;background:#fff;padding:9px 4px;font-size:14px;font-weight:500;color:var(--lv-muted)}
 .lv-root .lv-seg button.on-pos{background:#E7F3EC;color:var(--lv-pos);font-weight:600}

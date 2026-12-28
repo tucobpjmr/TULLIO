@@ -92,7 +92,7 @@ describe("EditMovimentoModal — un campo per volta, sotto il campo, non un toas
 describe("NuovaListaModal — cliente e nome del nuovo cliente, un campo alla volta", () => {
   const CLIENTI = [{ id: "c1", name: "ROSSI MARIO" }];
 
-  it("nessun cliente scelto: l'avviso è sul select, non su un toast", async () => {
+  it("nessun cliente scelto: l'avviso è sul campo, non su un toast", async () => {
     const run = vi.fn(async () => true);
     const onError = vi.fn();
     render(<NuovaListaModal clients={CLIENTI} onClose={vi.fn()} onCreate={{ run, onError }} />);
@@ -101,7 +101,7 @@ describe("NuovaListaModal — cliente e nome del nuovo cliente, un campo alla vo
 
     const avviso = await screen.findByRole("alert");
     expect(avviso.textContent).toMatch(/scegli un cliente/i);
-    const campo = screen.getByLabelText("Cliente");
+    const campo = screen.getByRole("combobox", { name: "Cliente" });
     expect(campo.getAttribute("aria-describedby")).toBe(avviso.id);
     expect(document.activeElement).toBe(campo);
     expect(onError).not.toHaveBeenCalled();
@@ -112,7 +112,8 @@ describe("NuovaListaModal — cliente e nome del nuovo cliente, un campo alla vo
     const run = vi.fn(async () => true);
     render(<NuovaListaModal clients={CLIENTI} onClose={vi.fn()} onCreate={{ run, onError: vi.fn() }} />);
 
-    fireEvent.change(screen.getByLabelText("Cliente"), { target: { value: "__new__" } });
+    fireEvent.click(screen.getByRole("combobox", { name: "Cliente" }));
+    fireEvent.click(screen.getByRole("option", { name: /Nuovo cliente/ }));
     fireEvent.click(screen.getByRole("button", { name: "Crea lista" }));
 
     const avviso = await screen.findByRole("alert");
